@@ -6,7 +6,7 @@
 <title>לימוד יומי</title>
 <meta name="description" content="עשר דקות משנה ברורה ועשר דקות כוזרי, על הסדר, לפי ההתקדמות בלימוד.">
 <meta name="theme-color" content="#232f3e">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icon-v3-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-v3-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -159,7 +159,18 @@ function welcome(){
     <p>כל קבוצה (אתה והחברותא) מתקדמת בקצב שלה: יום שלא למדתם לא יוצר פער, ממשיכים בדיוק מהמקום שהגעתם.</p>
     <form id="f"><label for="gname">שם הקבוצה</label><input id="gname" type="text" maxlength="80" placeholder="למשל: חברותא בוקר" required>
     <div class="row" style="margin-top:14px"><button class="go" style="--c:var(--acc)">פתיחת קבוצה</button></div></form>
-    <p class="muted">כבר יש לכם קבוצה? פתחו את הקישור שקיבלתם מהחברותא.</p></div></main>`;
+    </div>
+    <div class="welcome" style="margin-top:16px"><h2>כבר יש לכם קבוצה?</h2>
+    <form id="j"><label for="jcode">הדביקו את הקישור או את קוד הקבוצה</label><input id="jcode" type="text" placeholder="הקישור מההגדרות של הקבוצה" required autocomplete="off">
+    <div class="row" style="margin-top:14px"><button class="go" style="--c:var(--kz)">הצטרפות</button></div></form>
+    <p class="muted">את הקישור מוצאים במסך ההגדרות, בכל מכשיר שהקבוצה כבר פתוחה בו.</p></div></main>`;
+  document.getElementById('j').onsubmit = async e => {
+    e.preventDefault();
+    const v = document.getElementById('jcode').value.trim();
+    const m = v.match(/[?&]g=([0-9a-f]+)/i) || v.match(/^([0-9a-f]{10,})$/i);
+    if(!m) return toast('לא זיהיתי קישור או קוד');
+    setCode(m[1].toLowerCase()); await load();
+  };
   document.getElementById('f').onsubmit = async e => {
     e.preventDefault();
     try{ const r = await rpc('create_group',{p_name:document.getElementById('gname').value}); setCode(r.code); await load(); }
@@ -254,6 +265,7 @@ async function settings(){
   dlg.innerHTML = `<h3>הגדרות</h3>
     <label>קישור לקבוצה (לשלוח לחברותא)</label>
     <div class="row"><input type="text" readonly value="${esc(link())}" id="lnk"><button class="ghost" id="cp">העתקה</button></div>
+    <p class="muted">קוד הקבוצה: <b>${esc(code)}</b></p>
     <label for="fs">גודל טקסט</label><input id="fs" type="range" min="16" max="30" value="${parseInt(store.get('limud.fs')||20)}" style="width:100%">
     <label>מעבר למקום אחר בלימוד</label>
     <div class="row"><button class="ghost" data-jump="mb">משנה ברורה</button><button class="ghost" data-jump="kz">כוזרי</button></div>

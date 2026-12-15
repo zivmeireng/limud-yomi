@@ -173,7 +173,10 @@ function welcome(){
   };
   document.getElementById('f').onsubmit = async e => {
     e.preventDefault();
-    try{ const r = await rpc('create_group',{p_name:document.getElementById('gname').value}); setCode(r.code); await load(); }
+    const nm = document.getElementById('gname').value.trim();
+    const lm = nm.match(/[?&]g=([0-9a-f]+)/i);
+    if(lm){ setCode(lm[1].toLowerCase()); return load(); }
+    try{ const r = await rpc('create_group',{p_name:nm}); setCode(r.code); await load(); }
     catch(err){ toast('שגיאה: '+err.message); }
   };
 }

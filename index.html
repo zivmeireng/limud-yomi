@@ -39,6 +39,7 @@ main{max-width:760px;margin:auto;padding:16px}
 .go{background:var(--c);color:#0f1111;width:100%;font-size:18px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
 .go:hover{filter:brightness(1.06)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 180px;width:auto}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px}
 .stats div{background:var(--card);border-radius:14px;padding:12px;text-align:center}
@@ -267,8 +268,9 @@ function stopTimer(){ if(timer) clearInterval(timer); timer=null; }
 async function settings(){
   dlg.innerHTML = `<h3>הגדרות</h3>
     <label>קישור לקבוצה (לשלוח לחברותא)</label>
-    <div class="row"><input type="text" readonly value="${esc(link())}" id="lnk"><button class="ghost" id="cp">העתקה</button></div>
-    <p class="muted">קוד הקבוצה: <b>${esc(code)}</b></p>
+    <div class="row"><input type="text" readonly value="${esc(link())}" id="lnk" dir="ltr"><button class="ghost" id="cp">העתקה</button></div>
+    <label>קוד הקבוצה</label>
+    <div class="row"><input type="text" readonly value="${esc(code)}" id="cd" dir="ltr"><button class="ghost" id="cpc">העתקה</button></div>
     <label for="fs">גודל טקסט</label><input id="fs" type="range" min="16" max="30" value="${parseInt(store.get('limud.fs')||20)}" style="width:100%">
     <label>מעבר למקום אחר בלימוד</label>
     <div class="row"><button class="ghost" data-jump="mb">משנה ברורה</button><button class="ghost" data-jump="kz">כוזרי</button></div>
@@ -279,7 +281,9 @@ async function settings(){
     <div class="row" style="margin-top:14px"><button class="go" style="--c:var(--acc)" id="cl">סגירה</button></div>`;
   dlg.showModal();
   document.getElementById('cl').onclick = ()=>dlg.close();
-  document.getElementById('cp').onclick = async ()=>{ try{ await navigator.clipboard.writeText(link()); toast('הקישור הועתק'); }catch(e){ document.getElementById('lnk').select(); } };
+  const copy = async (txt, id, msg)=>{ try{ await navigator.clipboard.writeText(txt); toast(msg); }catch(e){ const el=document.getElementById(id); el.select(); el.setSelectionRange(0,999); try{ document.execCommand('copy'); toast(msg); }catch(_){} } };
+  document.getElementById('cp').onclick = ()=>copy(link(),'lnk','הקישור הועתק');
+  document.getElementById('cpc').onclick = ()=>copy(code,'cd','הקוד הועתק');
   document.getElementById('fs').oninput = e=>{ document.documentElement.style.setProperty('--fs', e.target.value+'px'); store.set('limud.fs', e.target.value); };
   dlg.querySelectorAll('[data-undo]').forEach(b=>b.onclick = async ()=>{ state = await rpc('undo_last',{p_code:code,p_track:b.dataset.undo}); dlg.close(); toast('בוטל'); home(); });
   dlg.querySelectorAll('[data-jump]').forEach(b=>b.onclick = ()=>jump(b.dataset.jump));

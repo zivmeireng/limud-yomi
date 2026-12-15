@@ -43,8 +43,7 @@ def pack(atoms,target):
 def build_mb(mbp,sap):
     mbd=json.load(open(mbp))['text']; sa=json.load(open(sap))['text']; mb=mbd['']
     atoms=[]
-    for i,p in enumerate(mbd['Introduction']):
-        atoms.append(dict(kind='intro',label='הקדמת המשנה ברורה',siman=0,seif=0,sk=0,text=clean(p),boundary=2 if i==0 else 0))
+    # הלימוד מתחיל מסימן א' (בלי הקדמת המחבר)
     for si,seifim in enumerate(sa):
         sn=si+1
         if sn==242:

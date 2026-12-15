@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לימוד יומי</title>
+<meta name="description" content="עשר דקות משנה ברורה ועשר דקות כוזרי, על הסדר, לפי ההתקדמות בלימוד.">
+<meta name="theme-color" content="#14324a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#0f1a24);--card:light-dark(#ffffff,#172634);--ink:light-dark(#1b232b,#e8e4da);--mute:light-dark(#5d6670,#9aa6b1);
+--line:light-dark(#e1dccf,#26394a);--mb:#14324a;--mbsoft:light-dark(#e3ebf2,#1d3348);--kz:#7a2e2e;--kzsoft:light-dark(#f3e5e2,#3a2224);--acc:#c8902d;
+--fs:20px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header.top{background:var(--mb);color:#fff;padding:18px 16px 22px}
+header.top .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px}
+header.top h1{font:800 28px/1.05 Assistant,sans-serif;margin:0;flex:1}
+header.top small{display:block;font-weight:400;opacity:.8;font-size:14px;margin-top:4px}
+.icon-btn{background:rgba(255,255,255,.14);color:#fff;padding:0 14px}
+main{max-width:760px;margin:auto;padding:16px}
+.track{background:var(--card);border-radius:18px;padding:20px;margin:0 0 16px;border-inline-start:8px solid var(--c);box-shadow:0 1px 0 var(--line)}
+.track h2{margin:0;font:800 24px/1.1 Assistant,sans-serif;color:var(--c)}
+:root:not([data-theme=light]) .track h2{filter:brightness(1.9) saturate(.8)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .track h2{filter:none}}
+:root[data-theme=light] .track h2{filter:none}
+.track .next{font:500 22px/1.3 'Frank Ruhl Libre',serif;margin:10px 0 4px}
+.track .meta{color:var(--mute);font-size:14px}
+.bar{height:10px;background:var(--soft);border-radius:6px;margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px}
+.go{background:var(--c);color:#fff;width:100%;font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.stats div{background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{color:var(--mute);font-size:13px}
+/* study */
+.study-head{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:10px 16px}
+.study-head .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:10px}
+.study-head h2{flex:1;margin:0;font:700 17px/1.2 Assistant,sans-serif}
+.study-head h2 small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.timer{font:700 18px/1 Assistant;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.16);border-radius:10px;padding:0 12px;min-height:44px;color:#fff}
+.timer.over{background:var(--acc)}
+article{max-width:760px;margin:auto;padding:18px 16px 40px;font:400 var(--fs)/1.75 'Frank Ruhl Libre',serif}
+article .sa{background:var(--card);border-radius:14px;padding:14px 16px;margin:18px 0 10px;font-weight:500}
+article .sa .lbl,article .mbh{font:700 13px/1 Assistant,sans-serif;color:var(--mute);display:block;margin-bottom:8px}
+article .mb{margin:8px 0;padding-inline-start:12px;border-inline-start:3px solid var(--soft);font-size:.9em}
+article .kz{margin:0 0 14px}
+article .intro{margin:0 0 14px}
+article sup{font:700 .65em Assistant,sans-serif;color:var(--c)}
+:root:not([data-theme=light]) article sup{color:var(--acc)}
+article small{font-size:.92em;color:var(--mute)}
+article b{font-weight:700}
+.discuss{max-width:760px;margin:0 auto;padding:0 16px}
+.discuss p{background:var(--soft);border-radius:14px;padding:12px 16px;color:var(--ink);font-size:15px}
+.done-bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.done-bar .in{max-width:760px;margin:auto;display:flex;gap:10px}
+.done-bar .go{flex:1}
+/* sheet */
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(560px,calc(100% - 24px));padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 12px;font-size:20px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=number],input[type=search]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.list button{display:flex;width:100%;justify-content:space-between;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);font-weight:400;text-align:start;gap:8px}
+.list button.cur{background:var(--soft);font-weight:700}
+.hist li{margin:4px 0}
+.muted{color:var(--mute);font-size:14px}
+.welcome{background:var(--card);border-radius:18px;padding:22px;margin-top:8px}
+.welcome h2{margin:0 0 8px;font-size:24px}
+.toast{position:fixed;inset-inline:0;bottom:90px;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.err{color:#c0392b}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><header class="top"><div class="in"><h1>לימוד יומי<small>טוען…</small></h1></div></header></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const SB_URL = 'https://noexdpbfksinvywmeied.supabase.co';
+const SB_KEY = 'sb_publishable_U9X-krgv0R368cfz_8p1Wg_75pOJ9LD';
+const MINUTES = 10;
+const COLORS = {mb:['var(--mb)','var(--mbsoft)'], kz:['var(--kz)','var(--kzsoft)']};
+const DISCUSS = {
+  mb: 'לדיון קצר: מה הדין למעשה בסעיף? איפה המשנה ברורה מוסיף, מחמיר או מקל על השולחן ערוך? איך זה נראה אצלנו ביום-יום?',
+  kz: 'לדיון קצר: מה טענת הכוזרי ומה תשובת החבר? מה הנקודה המרכזית, והאם היא משכנעת אותנו היום?'
+};
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+};
+let state = null, code = null, cache = {}, timer = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// התוכן מגיע מהמסד; מתירים רק b, br, small, sup
+const safe = s => esc(s).replace(/&lt;(\/?)(b|small)&gt;/g,'<$1$2>').replace(/&lt;br\s*\/?&gt;/g,'<br>')
+  .replace(/&lt;sup class=&quot;mbref&quot;&gt;/g,'<sup>').replace(/&lt;\/sup&gt;/g,'</sup>');
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200); }
+
+async function rpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:'POST', headers:{apikey:SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify(args)});
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j && j.message) || r.statusText);
+  return j;
+}
+async function rest(path){
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, {headers:{apikey:SB_KEY}});
+  if(!r.ok) throw new Error(r.statusText);
+  return r.json();
+}
+async function getSession(track, seq){
+  const k = track+':'+seq;
+  if(!cache[k]){ const rows = await rest(`sessions?track=eq.${track}&seq=eq.${seq}&select=*`); cache[k] = rows[0] || null; }
+  return cache[k];
+}
+async function titles(track){
+  const k = 'titles:'+track;
+  if(!cache[k]){
+    let all=[], from=0;
+    while(true){
+      const r = await fetch(`${SB_URL}/rest/v1/sessions?track=eq.${track}&select=seq,title&order=seq`, {headers:{apikey:SB_KEY, Range:`${from}-${from+999}`}});
+      const part = await r.json(); all = all.concat(part);
+      if(part.length < 1000) break; from += 1000;
+    }
+    cache[k] = all;
+  }
+  return cache[k];
+}
+
+function link(){ return location.origin + location.pathname + '?g=' + code; }
+
+// ---------- מסכים ----------
+function header(sub, extra=''){
+  return `<header class="top"><div class="in"><h1>לימוד יומי<small>${esc(sub)}</small></h1>${extra}</div></header>`;
+}
+
+function welcome(){
+  app.innerHTML = header('משנה ברורה וכוזרי, עשר דקות כל אחד') + `<main><div class="welcome">
+    <h2>פותחים קבוצת לימוד</h2>
+    <p>כל קבוצה (אתה והחברותא) מתקדמת בקצב שלה: יום שלא למדתם לא יוצר פער, ממשיכים בדיוק מהמקום שהגעתם.</p>
+    <form id="f"><label for="gname">שם הקבוצה</label><input id="gname" type="text" maxlength="80" placeholder="למשל: חברותא בוקר" required>
+    <div class="row" style="margin-top:14px"><button class="go" style="--c:var(--mb)">פתיחת קבוצה</button></div></form>
+    <p class="muted">כבר יש לכם קבוצה? פתחו את הקישור שקיבלתם מהחברותא.</p></div></main>`;
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    try{ const r = await rpc('create_group',{p_name:document.getElementById('gname').value}); setCode(r.code); await load(); }
+    catch(err){ toast('שגיאה: '+err.message); }
+  };
+}
+
+function setCode(c){ code=c; store.set('limud.code',c); history.replaceState(null,'','?g='+c); }
+
+async function load(){
+  try{ state = await rpc('group_state',{p_code:code}); }
+  catch(e){ if(/not found/.test(e.message)){ store.set('limud.code',''); code=null; return welcome(); } app.innerHTML = header('שגיאה')+`<main><p class="err">${esc(e.message)}</p><button class="ghost" onclick="location.reload()">נסו שוב</button></main>`; return; }
+  home();
+}
+
+async function home(){
+  stopTimer();
+  const tr = state.tracks;
+  const total = tr.reduce((a,t)=>a+t.done_count,0);
+  app.innerHTML = header(state.name, `<button class="icon-btn" id="menu" aria-label="הגדרות">הגדרות</button>`) + `<main>
+    <div class="stats"><div><b>${state.days_learned}</b><span>ימי לימוד</span></div><div><b>${total}</b><span>יחידות שנלמדו</span></div><div><b>${tr.length}</b><span>ענפים</span></div></div>
+    ${tr.map(t=>{
+      const [c,s]=COLORS[t.id]||['var(--mb)','var(--mbsoft)'];
+      const fin = t.next_seq > t.session_count;
+      const pct = Math.min(100, ((t.next_seq-1)/t.session_count*100)).toFixed(1);
+      return `<section class="track" style="--c:${c};--soft:${s}">
+        <h2>${esc(t.name)}</h2>
+        <div class="next" id="n-${t.id}">${fin?'סיימתם את הספר!':'…'}</div>
+        <div class="meta">יחידה ${Math.min(t.next_seq,t.session_count)} מתוך ${t.session_count} · ${pct}%</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        ${fin?'':`<button class="go" data-learn="${t.id}">ללמוד עכשיו (${MINUTES} דק')</button>`}
+      </section>`}).join('')}
+  </main>`;
+  app.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>study(b.dataset.learn));
+  document.getElementById('menu').onclick = settings;
+  for(const t of tr){ if(t.next_seq<=t.session_count){ getSession(t.id,t.next_seq).then(s=>{ const el=document.getElementById('n-'+t.id); if(el&&s) el.textContent=s.title; }); } }
+}
+
+function renderBlocks(s){
+  let out='', prev=null;
+  for(const b of s.blocks){
+    if(b.kind==='sa') out += `<div class="sa"><span class="lbl">שולחן ערוך · סימן ${esc(heb(b.siman))} סעיף ${esc(heb(b.seif))}</span>${safe(b.text)}</div>`;
+    else if(b.kind==='mb') out += `<div class="mb">${prev!=='mb'?`<span class="mbh">משנה ברורה</span>`:''}${safe(b.text)}</div>`;
+    else if(b.kind==='intro') out += `<p class="intro">${safe(b.text)}</p>`;
+    else out += `<p class="kz">${safe(b.text)}</p>`;
+    prev = b.kind;
+  }
+  return out;
+}
+
+async function study(track, seqOverride){
+  const t = state.tracks.find(x=>x.id===track);
+  const seq = seqOverride ?? t.next_seq;
+  const [c,soft]=COLORS[track];
+  app.innerHTML = `<div style="--c:${c};--soft:${soft}"><div class="study-head"><div class="in"><button class="icon-btn" id="back" aria-label="חזרה">→</button><h2>${esc(t.name)}<small>טוען…</small></h2><button class="timer" id="tm" aria-label="טיימר">${MINUTES}:00</button></div></div><article id="art"><p class="muted">טוען את הלימוד…</p></article></div>`;
+  document.getElementById('back').onclick = home;
+  let s;
+  try{ s = await getSession(track, seq); }catch(e){ document.getElementById('art').innerHTML = `<p class="err">שגיאה בטעינה: ${esc(e.message)}</p>`; return; }
+  if(!s){ document.getElementById('art').innerHTML = '<p>אין יחידה כזו.</p>'; return; }
+  const isCurrent = seq === t.next_seq;
+  app.querySelector('.study-head h2 small').textContent = `${s.title} · יחידה ${seq}/${t.session_count}`;
+  const art = document.getElementById('art');
+  art.innerHTML = renderBlocks(s);
+  art.insertAdjacentHTML('afterend', `<div class="discuss"><p>${esc(DISCUSS[track])}</p></div>
+   <div class="done-bar"><div class="in">
+     ${seq>1?`<button class="ghost" id="prev">הקודם</button>`:''}
+     ${isCurrent?`<button class="go" id="done">סיימנו את היחידה ✓</button>`:`<button class="go" id="tocur">חזרה ליחידה הנוכחית</button>`}
+   </div></div>`);
+  window.scrollTo(0,0);
+  startTimer();
+  const prev = document.getElementById('prev'); if(prev) prev.onclick = ()=>study(track, seq-1);
+  const cur = document.getElementById('tocur'); if(cur) cur.onclick = ()=>study(track);
+  const done = document.getElementById('done');
+  if(done) done.onclick = async ()=>{
+    done.disabled = true;
+    try{ state = await rpc('complete_session',{p_code:code,p_track:track,p_seq:seq}); toast('כל הכבוד! היחידה נרשמה'); home(); }
+    catch(e){ done.disabled=false; toast('שגיאה: '+e.message); }
+  };
+  if(isCurrent && seq < t.session_count) getSession(track, seq+1).catch(()=>{});
+}
+
+function startTimer(){
+  stopTimer();
+  const el = document.getElementById('tm'); let left = MINUTES*60, run = true;
+  const draw = ()=>{ const a=Math.abs(left); el.textContent = (left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0'); el.classList.toggle('over',left<0); };
+  el.onclick = ()=>{ run=!run; el.style.opacity = run?1:.6; };
+  timer = setInterval(()=>{ if(run){ left--; draw(); } },1000);
+}
+function stopTimer(){ if(timer) clearInterval(timer); timer=null; }
+
+async function settings(){
+  dlg.innerHTML = `<h3>הגדרות</h3>
+    <label>קישור לקבוצה (לשלוח לחברותא)</label>
+    <div class="row"><input type="text" readonly value="${esc(link())}" id="lnk"><button class="ghost" id="cp">העתקה</button></div>
+    <label for="fs">גודל טקסט</label><input id="fs" type="range" min="16" max="30" value="${parseInt(store.get('limud.fs')||20)}" style="width:100%">
+    <label>מעבר למקום אחר בלימוד</label>
+    <div class="row"><button class="ghost" data-jump="mb">משנה ברורה</button><button class="ghost" data-jump="kz">כוזרי</button></div>
+    <label>ביטול סימון אחרון</label>
+    <div class="row"><button class="ghost" data-undo="mb">משנה ברורה</button><button class="ghost" data-undo="kz">כוזרי</button></div>
+    <label>לימוד אחרון</label>
+    <ul class="hist muted">${state.recent.slice(0,10).map(r=>`<li>${esc(r.track==='mb'?'משנה ברורה':'כוזרי')}: ${esc(r.title)} · ${new Date(r.completed_at).toLocaleDateString('he-IL')}</li>`).join('') || '<li>עדיין אין</li>'}</ul>
+    <div class="row" style="margin-top:14px"><button class="go" style="--c:var(--mb)" id="cl">סגירה</button></div>`;
+  dlg.showModal();
+  document.getElementById('cl').onclick = ()=>dlg.close();
+  document.getElementById('cp').onclick = async ()=>{ try{ await navigator.clipboard.writeText(link()); toast('הקישור הועתק'); }catch(e){ document.getElementById('lnk').select(); } };
+  document.getElementById('fs').oninput = e=>{ document.documentElement.style.setProperty('--fs', e.target.value+'px'); store.set('limud.fs', e.target.value); };
+  dlg.querySelectorAll('[data-undo]').forEach(b=>b.onclick = async ()=>{ state = await rpc('undo_last',{p_code:code,p_track:b.dataset.undo}); dlg.close(); toast('בוטל'); home(); });
+  dlg.querySelectorAll('[data-jump]').forEach(b=>b.onclick = ()=>jump(b.dataset.jump));
+}
+
+async function jump(track){
+  const t = state.tracks.find(x=>x.id===track);
+  dlg.innerHTML = `<h3>מעבר במקום ב${esc(t.name)}</h3><input type="search" id="q" placeholder="חיפוש, למשל: סימן רמ&quot;ב"><div class="list" id="ls"><p class="muted" style="padding:10px">טוען…</p></div>
+    <p class="muted">הלימוד ימשיך מהיחידה שתבחרו. היסטוריית הלימוד נשמרת.</p><div class="row"><button class="ghost" id="cl">ביטול</button></div>`;
+  document.getElementById('cl').onclick = ()=>dlg.close();
+  const all = await titles(track);
+  const ls = document.getElementById('ls');
+  const draw = q => {
+    const rows = all.filter(x=>!q || x.title.includes(q)).slice(0,300);
+    ls.innerHTML = rows.map(x=>`<button data-s="${x.seq}" class="${x.seq===t.next_seq?'cur':''}"><span>${esc(x.title)}</span><span class="muted">${x.seq}</span></button>`).join('');
+    const c = ls.querySelector('.cur'); if(c && !q) c.scrollIntoView({block:'center'});
+  };
+  draw('');
+  document.getElementById('q').oninput = e=>draw(e.target.value.trim());
+  ls.onclick = async e=>{ const b=e.target.closest('[data-s]'); if(!b) return; state = await rpc('set_position',{p_code:code,p_track:track,p_seq:+b.dataset.s}); dlg.close(); toast('המיקום עודכן'); home(); };
+}
+
+function heb(n){
+  if(!n) return '';
+  const v=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+  let s='';
+  while(n>0){ if(n%100===15||n%100===16){ s+= n%100===15?'טו':'טז'; n-=n%100; continue; } for(const [k,c] of v){ if(n>=k){ s+=c; n-=k; break; } } }
+  return s.length===1 ? s+"'" : s.slice(0,-1)+'"'+s.slice(-1);
+}
+
+// ---------- התחלה ----------
+const fs = store.get('limud.fs'); if(fs) document.documentElement.style.setProperty('--fs', fs+'px');
+const q = new URLSearchParams(location.search).get('g');
+if(q){ setCode(q); } else { code = store.get('limud.code') || null; if(code) history.replaceState(null,'','?g='+code); }
+if(code) load(); else welcome();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

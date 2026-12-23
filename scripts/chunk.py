@@ -1,10 +1,10 @@
 import json, re, sys
-MB_T, KZ_T = 500, 650
+MB_T, KZ_T = 500, 325  # מילים ליחידה: משנה ברורה 10 דקות, כוזרי 5 דקות
 def heb(n):
     vals=[(400,'ת'),(300,'ש'),(200,'ר'),(100,'ק'),(90,'צ'),(80,'פ'),(70,'ע'),(60,'ס'),(50,'נ'),(40,'מ'),(30,'ל'),(20,'כ'),(10,'י'),(9,'ט'),(8,'ח'),(7,'ז'),(6,'ו'),(5,'ה'),(4,'ד'),(3,'ג'),(2,'ב'),(1,'א')]
     s=''
     while n>0:
-        if n%100 in (15,16): s+= 'טו' if n%100==15 else 'טז'; n-=n%100; continue
+        if n in (15,16): s+= 'טו' if n%100==15 else 'טז'; n-=n%100; continue
         for v,c in vals:
             if n>=v: s+=c; n-=v; break
     return s+"'" if len(s)==1 else s[:-1]+'"'+s[-1]
@@ -73,13 +73,45 @@ def build_mb(mbp,sap):
     return atoms
 
 def build_kz(kp):
+    # אטום = משפט. pen = כמה לא רצוי להתחיל יחידה חדשה לפניו
     t=json.load(open(kp))['text']; atoms=[]
     for mi,m in enumerate(t):
         for si,s in enumerate(m):
             if not s or not s.strip(): continue
-            for k,part in enumerate(split_long(clean(s),KZ_T)):
-                atoms.append(dict(kind='kz',maamar=mi+1,seif=si+1,text=part,words=wc(part),boundary=(2 if si==0 and k==0 else (1 if k==0 else 0))))
+            prev=''
+            for k,part in enumerate(re.split(r'(?<=[.:;?!])\s+',clean(s))):
+                if k==0:
+                    head=re.sub('[\u0591-\u05c7]','',part)[:40]
+                    pen=0 if si==0 or 'הכוזרי' in head else 0.15  # עדיף להתחיל בשאלת הכוזרי, לא בין שאלה לתשובה
+                else: pen=0.3 if prev[-1] in '.?!' else 0.6
+                atoms.append(dict(kind='kz',maamar=mi+1,seif=si+1,text=part,words=wc(part),pen=pen)); prev=part
     return atoms
+
+# גבולות שחייבים להישמר: הקבוצה הקיימת עמדה כאן כשהחלוקה שונתה מ-10 ל-5 דקות
+KZ_KEEP={(1,3)}
+
+def pack_even(atoms,target):
+    # חלוקה אופטימלית: יחידות באורך אחיד ככל האפשר, עם העדפה לשבירה בסוף סעיף ובלי לערבב מאמרים
+    n=len(atoms); best=[0]+[float('inf')]*n; back=[0]*(n+1)
+    for e in range(1,n+1):
+        w=0
+        for b in range(e-1,-1,-1):
+            if atoms[b]['maamar']!=atoms[e-1]['maamar']: break
+            if b<e-1 and (atoms[b+1]['maamar'],atoms[b+1]['seif']) in KZ_KEEP and atoms[b]['seif']!=atoms[b+1]['seif']: break
+            w+=atoms[b]['words']
+            if w>target*1.6 and b<e-1: break
+            c=best[b]+3*((w-target)/target)**2+(atoms[b]['pen'] if b else 0)
+            if c<best[e]: best[e]=c; back[e]=b
+    sess=[]; e=n
+    while e: sess.append(atoms[back[e]:e]); e=back[e]
+    out=[]
+    for c in reversed(sess):  # איחוד משפטים של אותו סעיף לפסקה אחת
+        u=[]
+        for a in c:
+            if u and u[-1]['seif']==a['seif']: u[-1]['text']+=' '+a['text']; u[-1]['words']+=a['words']
+            else: u.append(dict(a))
+        out.append(u)
+    return out
 
 def mb_title(c):
     def loc(a):
@@ -100,14 +132,25 @@ def kz_title(c):
     return f"מאמר {heb(a['maamar'])} סעיף {heb(a['seif'])} – מאמר {heb(b['maamar'])} סעיף {heb(b['seif'])}"
 
 out=sys.argv[4]
-mb=pack(build_mb(sys.argv[1],sys.argv[2]),MB_T); kz=pack(build_kz(sys.argv[3]),KZ_T)
+# '-' במקום קובצי המשנה ברורה: לחלק רק את הכוזרי
+mb=pack(build_mb(sys.argv[1],sys.argv[2]),MB_T) if sys.argv[1]!='-' else []
+kz=pack_even(build_kz(sys.argv[3]),KZ_T)
 def ser(sess,titlef,track):
     res=[]
     for i,c in enumerate(sess):
-        blocks=[{k:v for k,v in a.items() if k not in ('boundary','words','label')} for a in c]
+        blocks=[{k:v for k,v in a.items() if k not in ('boundary','words','label','pen')} for a in c]
         res.append(dict(track=track,seq=i+1,title=titlef(c),words=sum(a['words'] for a in c),blocks=blocks))
     return res
 data={'mb':ser(mb,mb_title,'mb'),'kz':ser(kz,kz_title,'kz')}
+data={k:v for k,v in data.items() if v}
+# סעיף ארוך שנחלק לכמה יחידות: יחידה שכולה מתוכו מקבלת את מספר החלק
+from collections import defaultdict
+where=defaultdict(list)
+for r in data['kz']:
+    for b in r['blocks']: where[b['maamar'],b['seif']].append(r['seq'])
+for r in data['kz']:
+    b=r['blocks']; w=where[b[0]['maamar'],b[0]['seif']]
+    if len(b)==1 and len(w)>1: r['title']+=f" (חלק {heb(w.index(r['seq'])+1)})"
 json.dump(data,open(out,'w'),ensure_ascii=False)
 import statistics
 for k,v in data.items():

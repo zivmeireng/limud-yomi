@@ -1,0 +1,30 @@
+name: Supabase keepalive
+
+on:
+  schedule:
+    # פעמיים ביום (UTC), בדקות לא עגולות כי GitHub עמוס בשעות עגולות
+    - cron: '17 4 * * *'
+    - cron: '43 15 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/keepalive.yml, scripts/keepalive.sh]
+
+permissions:
+  contents: read
+  actions: write # להפעלה מחדש של ה-workflow הזה בלבד
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Query the database
+        run: scripts/keepalive.sh
+      # GitHub מכבה תזמונים בריפו ציבורי אחרי 60 יום בלי פעילות; הפעלה מחדש אמורה לאפס את הספירה
+      - name: Keep this schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keepalive.yml/enable"

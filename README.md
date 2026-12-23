@@ -9,6 +9,7 @@
   - `tracks`, `sessions` – התוכן, קריא לכולם.
   - `groups`, `progress`, `completions` – קבוצות לימוד וההתקדמות. סגורות ב-RLS; גישה רק דרך הפונקציות `create_group`, `group_state`, `complete_session`, `set_position`, `undo_last`, עם קוד הקבוצה (הקוד שבקישור הוא המפתח – לשתף רק עם החברותא).
 - `supabase/functions/admin-seed` – טעינת תוכן למסד, מוגנת בסוד.
+- `.github/workflows/keepalive.yml` – פעמיים ביום מריץ את `scripts/keepalive.sh`, כמה שאילתות קריאה שמונעות מ-Supabase להשהות את הפרויקט החינמי.
 - `scripts/chunk.py` – חלוקת הטקסטים (מייצוא ספריא) ליחידות של כ-10 דקות. `scripts/seed.py` – טעינתן.
 
 ## חלוקה

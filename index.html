@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>לימוד יומי</title>
-<meta name="description" content="עשר דקות משנה ברורה ועשר דקות כוזרי, על הסדר, לפי ההתקדמות בלימוד.">
+<meta name="description" content="עשר דקות משנה ברורה וחמש דקות כוזרי, על הסדר, לפי ההתקדמות בלימוד.">
 <meta name="theme-color" content="#232f3e">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icon-v3-192.png" type="image/png">
@@ -96,7 +96,7 @@ input[type=text],input[type=number],input[type=search]{width:100%;min-height:44p
 {
 const SB_URL = 'https://noexdpbfksinvywmeied.supabase.co';
 const SB_KEY = 'sb_publishable_U9X-krgv0R368cfz_8p1Wg_75pOJ9LD';
-const MINUTES = 10;
+const MINUTES = {mb:10, kz:5};
 const COLORS = {mb:['var(--mb)','var(--mbsoft)'], kz:['var(--kz)','var(--kzsoft)']};
 const DISCUSS = {
   mb: 'לדיון קצר: מה הדין למעשה בסעיף? איפה המשנה ברורה מוסיף, מחמיר או מקל על השולחן ערוך? איך זה נראה אצלנו ביום-יום?',
@@ -155,7 +155,7 @@ function header(sub, extra=''){
 }
 
 function welcome(){
-  app.innerHTML = header('משנה ברורה וכוזרי, עשר דקות כל אחד') + `<main><div class="welcome">
+  app.innerHTML = header('עשר דקות משנה ברורה וחמש דקות כוזרי') + `<main><div class="welcome">
     <h2>פותחים קבוצת לימוד</h2>
     <p>כל קבוצה (אתה והחברותא) מתקדמת בקצב שלה: יום שלא למדתם לא יוצר פער, ממשיכים בדיוק מהמקום שהגעתם.</p>
     <form id="f"><label for="gname">שם הקבוצה</label><input id="gname" type="text" maxlength="80" placeholder="למשל: חברותא בוקר" required>
@@ -205,7 +205,7 @@ async function home(){
         <div class="next" id="n-${t.id}">${fin?'סיימתם את הספר!':'…'}</div>
         <div class="meta">יחידה ${Math.min(t.next_seq,t.session_count)} מתוך ${t.session_count} · ${pct}%</div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        ${fin?'':`<button class="go" data-learn="${t.id}">ללמוד עכשיו (${MINUTES} דק')</button>`}
+        ${fin?'':`<button class="go" data-learn="${t.id}">ללמוד עכשיו (${MINUTES[t.id]} דק')</button>`}
       </section>`}).join('')}
   </main>`;
   app.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>study(b.dataset.learn));
@@ -229,7 +229,7 @@ async function study(track, seqOverride){
   const t = state.tracks.find(x=>x.id===track);
   const seq = seqOverride ?? t.next_seq;
   const [c,soft]=COLORS[track];
-  app.innerHTML = `<div style="--c:${c};--soft:${soft}"><div class="study-head"><div class="in"><button class="icon-btn" id="back" aria-label="חזרה">→</button><h2>${esc(t.name)}<small>טוען…</small></h2><button class="timer" id="tm" aria-label="טיימר">${MINUTES}:00</button></div></div><article id="art"><p class="muted">טוען את הלימוד…</p></article></div>`;
+  app.innerHTML = `<div style="--c:${c};--soft:${soft}"><div class="study-head"><div class="in"><button class="icon-btn" id="back" aria-label="חזרה">→</button><h2>${esc(t.name)}<small>טוען…</small></h2><button class="timer" id="tm" aria-label="טיימר">${MINUTES[track]}:00</button></div></div><article id="art"><p class="muted">טוען את הלימוד…</p></article></div>`;
   document.getElementById('back').onclick = home;
   let s;
   try{ s = await getSession(track, seq); }catch(e){ document.getElementById('art').innerHTML = `<p class="err">שגיאה בטעינה: ${esc(e.message)}</p>`; return; }
@@ -244,7 +244,7 @@ async function study(track, seqOverride){
      ${isCurrent?`<button class="go" id="done">סיימנו את היחידה ✓</button>`:`<button class="go" id="tocur">חזרה ליחידה הנוכחית</button>`}
    </div></div>`);
   window.scrollTo(0,0);
-  startTimer();
+  startTimer(MINUTES[track]);
   const prev = document.getElementById('prev'); if(prev) prev.onclick = ()=>study(track, seq-1);
   const cur = document.getElementById('tocur'); if(cur) cur.onclick = ()=>study(track);
   const done = document.getElementById('done');
@@ -256,9 +256,9 @@ async function study(track, seqOverride){
   if(isCurrent && seq < t.session_count) getSession(track, seq+1).catch(()=>{});
 }
 
-function startTimer(){
+function startTimer(minutes){
   stopTimer();
-  const el = document.getElementById('tm'); let left = MINUTES*60, run = true;
+  const el = document.getElementById('tm'); let left = minutes*60, run = true;
   const draw = ()=>{ const a=Math.abs(left); el.textContent = (left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0'); el.classList.toggle('over',left<0); };
   el.onclick = ()=>{ run=!run; el.style.opacity = run?1:.6; };
   timer = setInterval(()=>{ if(run){ left--; draw(); } },1000);

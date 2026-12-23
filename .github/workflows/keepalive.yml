@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Query the database
         run: scripts/keepalive.sh
       # GitHub מכבה תזמונים בריפו ציבורי אחרי 60 יום בלי פעילות; הפעלה מחדש אמורה לאפס את הספירה
